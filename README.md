@@ -2,6 +2,36 @@
 
 A zero-dependency, POSIX/Bash endpoint posture auditing tool for Linux servers (`Ubuntu`, `Debian`, `RHEL`, `Fedora`, `Rocky`, `AlmaLinux`), engineered with defensive shell coding practices, CIS Linux Benchmark mappings, and MITRE ATT&CK detection coverage.
 
+`sec-audit-lab` is **Layer 1** of the neuro-symbolic defense stack (alongside `net-db-sentinel` and `runtime-watchdog`).
+
+---
+
+## System Architecture
+
+```mermaid
+flowchart TD
+    A["Linux Target Host<br/>(Ubuntu / Debian / RHEL / Fedora)"] --> B["audit_baseline.sh<br/>Hardened Root-Only Execution<br/>(set -euo pipefail, umask 077, PATH)"]
+    B --> C["Stage 1 & 2: Core, Identity & SSH<br/>(sshd -T Effective Runtime Check)"]
+    B --> D["Stage 3: Filesystem & Env Hygiene<br/>(findmnt Multi-Mount SUID/SGID & LD_PRELOAD)"]
+    B --> E["Stage 4: Network, Kernel & Patching<br/>(ufw/nftables, sysctl -n, unattended-upgrades)"]
+    C --> F["RFC-4180 Formula-Safe CSV<br/>(0600 Root-Only Output + Exit Codes 0/1/2)"]
+    D --> F
+    E --> F
+    F --> G["Token-Compressed Posture Summary<br/>Local Ollama SLM Triage Ready"]
+```
+
+---
+
+## Verification & Live Telemetry Screenshots
+
+### 1. Live Two-VM Baseline Audit (`seclab01` — `192.168.56.20`)
+![Live Host Baseline Audit](docs/images/live_seclab01_audit.png)
+
+### 2. Clean Hardened Baseline vs. Red-Team Misconfigured Host (`PASS` vs. `FAIL`)
+![Clean vs Misconfigured Baseline](docs/images/baseline_comparison.png)
+
+---
+
 ## Key Engineering & Security Features
 - **Hardened Self-Defense:** Enforces strict `PATH`, `umask 077`, `set -euo pipefail`, symlink validation on output directories (`0700`), and CSV formula-injection sanitization (`=`, `+`, `-`, `@`).
 - **Live Runtime State over Static Configs:** Evaluates effective SSH daemon parameters via `sshd -T` (catching vendor drop-in overrides in `/etc/ssh/sshd_config.d/`) and live kernel controls via `sysctl -n`.
@@ -24,7 +54,7 @@ A zero-dependency, POSIX/Bash endpoint posture auditing tool for Linux servers (
 
 ## Quick Start
 ```bash
-git clone https://github.com<your-username>/sec-audit-lab.git
+git clone https://github.comarnabhembrom/sec-audit-lab.git
 cd sec-audit-lab/src
 chmod +x audit_baseline.sh
 sudo ./audit_baseline.sh
@@ -34,4 +64,18 @@ sudo ./audit_baseline.sh
 - `src/audit_baseline.sh` — Hardened 18-check security baseline auditor
 - `docs/METHODOLOGY.md` — Technical specifications, CIS/MITRE mappings, and false-negative mitigations
 - `docs/BENCHMARKS.md` — Cold vs. warm execution latency analysis and red-team validation results
+- `docs/images/` — Live two-VM verification screenshots
 - `samples/` — Verified clean and misconfigured CSV telemetry outputs
+
+---
+
+## Author & Attribution
+
+* **Author:** Arnab Hembrom
+* **Project:** Neuro-Symbolic Autonomous Cyber Defense & Purple-Team Research Stack (Layer 1: Host & Endpoint Posture Auditor)
+* **License:** Released under the [MIT License](LICENSE).
+
+---
+
+## Ethical Use & Disclaimer
+This software is engineered strictly for authorized defensive auditing, academic research, and isolated laboratory testing. Operators must ensure explicit written authorization before executing posture audits on any host.
