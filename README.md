@@ -1,5 +1,7 @@
 # Linux Security Baseline & Hardening Auditor (`sec-audit-lab`)
 
+[![DOI](https://zenodo.org/badge/github/1475885812.svg)](https://doi.org/10.5281/zenodo.25427930)
+
 A zero-dependency, POSIX/Bash endpoint posture auditing tool for Linux servers (`Ubuntu`, `Debian`, `RHEL`, `Fedora`, `Rocky`, `AlmaLinux`), engineered with defensive shell coding practices, CIS Linux Benchmark mappings, and MITRE ATT&CK detection coverage.
 
 `sec-audit-lab` is **Layer 1** of the neuro-symbolic defense stack (alongside `net-db-sentinel` and `runtime-watchdog`).
